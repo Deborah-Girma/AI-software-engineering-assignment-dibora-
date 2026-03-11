@@ -18,16 +18,21 @@ export class HttpClient {
 
     if (api) {
       // BUG: truthiness + instanceof check misses the "plain object" token case.
-      if (
-        !this.oauth2Token ||
-        (this.oauth2Token instanceof OAuth2Token && this.oauth2Token.expired)
-      ) {
+     if (
+  !this.oauth2Token ||
+  !(this.oauth2Token instanceof OAuth2Token) ||
+  this.oauth2Token.expired
+) {
         this.refreshOAuth2();
       }
 
-      if (this.oauth2Token instanceof OAuth2Token) {
-        headers["Authorization"] = this.oauth2Token.asHeader();
-      }
+     if (this.oauth2Token) {
+  // handle both OAuth2Token and plain object
+  headers["Authorization"] =
+    this.oauth2Token instanceof OAuth2Token
+      ? this.oauth2Token.asHeader()
+      : `Bearer ${(this.oauth2Token as any).token}`;
+}
     }
 
     return { method, path, headers };
